@@ -6,7 +6,7 @@
   <link href="https://blog.umu618.com/atom.xml" rel="self"/>
   
   <link href="https://blog.umu618.com/"/>
-  <updated>2026-07-11T09:25:42.211Z</updated>
+  <updated>2026-12-13T11:23:11.968Z</updated>
   <id>https://blog.umu618.com/</id>
   
   <author>
@@ -21,9 +21,9 @@
     <link href="https://blog.umu618.com/2026/07/11/umutech-windbg-4-remove-testing-mode-watermark/"/>
     <id>https://blog.umu618.com/2026/07/11/umutech-windbg-4-remove-testing-mode-watermark/</id>
     <published>2026-07-11T08:21:10.000Z</published>
-    <updated>2026-07-11T09:25:42.211Z</updated>
+    <updated>2026-12-13T11:23:11.968Z</updated>
     
-    <content type="html"><![CDATA[<h2 id="需求">需求</h2><p>稣是驱动开发，所以使用的 Windows 几乎都处于测试模式。测试模式会在桌面右下角显示 Testing Mode 字样的水印。这水印只有在首次进入测试模式时有用，其它时候十分多余，所以，把它去掉吧！</p><h2 id="理论">理论</h2><p>这水印是 explorer.exe 调用 <code>SHELL32!CDesktopWatermark::s_DesktopBuildPaint</code> 画的。</p><p>所以，只要在这个函数开头写一个 <code>ret</code> 指令，即可使其不画任何东西。</p><h2 id="实践">实践</h2><h3 id="1-附加到-explorer-exe">1. 附加到 explorer.exe</h3><p>打开 WinDbg，按 F6，或者点菜单 <code>File - Attach to a Process...</code>，然后找到 explorer.exe，使用非入侵方式附加。</p><p>可以按进程名排序，比较容易找到哦！</p><p><img src="/images/2026/20260711-windbg-attach.png" alt="Attach to explorer.exe"></p><p><strong>注意</strong>：需勾选 Noninvasive，否则退出调试时，explorer.exe 也跟着重启了。</p><h3 id="2-确认目标函数的地址">2. 确认目标函数的地址</h3><p>输入命令：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">x SHELL32!CDesktopWatermark::s_DesktopBuildPaint</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>稣机器上的输出为：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">00007ffa`38bdfcc8 SHELL32!CDesktopWatermark::s_DesktopBuildPaint (private: static void __cdecl CDesktopWatermark::s_DesktopBuildPaint(struct HDC__ *,struct tagRECT const *,struct HFONT__ *,bool))</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>可见目标地址为：00007ffa`38bdfcc8。<strong>注意</strong>：您的机器上很可能不是这个地址！在下个步骤使用时，需要替换为您机器上的地址。</p><h3 id="3-修改目标函数">3. 修改目标函数</h3><p>在 x64 上，<code>ret</code> 指令的机器码为一个字节 0xC3，所以修改的指令为：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ed 00007ffa`38bdfcc8 c3</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>回到桌面，确认右下角的水印是否消失，可能需要刷新才会消失。</p><p>确认没问题后，输入 <code>q</code> 退出调试，大功告成。</p><h2 id="限制">限制</h2><p>当 explorer.exe 重启后，水印会再出现。</p>]]></content>
+    <content type="html"><![CDATA[<h2 id="需求">需求</h2><p>稣是驱动开发，所以使用的 Windows 几乎都处于测试模式。测试模式会在桌面右下角显示 Testing Mode 字样的水印。这水印只有在首次进入测试模式时有用，其它时候十分多余，所以，把它去掉吧！</p><h2 id="理论">理论</h2><p>这水印是 explorer.exe 调用 <code>SHELL32!CDesktopWatermark::s_DesktopBuildPaint</code> 画的。</p><p>所以，只要在这个函数开头写一个 <code>ret</code> 指令，即可使其不画任何东西。</p><h2 id="实践">实践</h2><h3 id="1-附加到-explorer-exe">1. 附加到 explorer.exe</h3><p>打开 WinDbg，按 F6，或者点菜单 <code>File - Attach to a Process...</code>，然后找到 explorer.exe，使用非入侵方式附加。</p><p>可以按进程名排序，比较容易找到哦！</p><p><img src="/images/2026/20260711-windbg-attach.png" alt="Attach to explorer.exe"></p><p><strong>注意</strong>：需勾选 Noninvasive，否则退出调试时，explorer.exe 也跟着重启了。</p><h3 id="2-确认目标函数的地址">2. 确认目标函数的地址</h3><p>输入命令：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">x SHELL32!CDesktopWatermark::s_DesktopBuildPaint</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>稣机器上的输出为：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">00007ffa`38bdfcc8 SHELL32!CDesktopWatermark::s_DesktopBuildPaint (private: static void __cdecl CDesktopWatermark::s_DesktopBuildPaint(struct HDC__ *,struct tagRECT const *,struct HFONT__ *,bool))</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>可见目标地址为：00007ffa`38bdfcc8。</p><p><strong>注意</strong></p><ol><li>您的机器上很可能不是这个地址！在下个步骤使用时，需要替换为您机器上的地址。</li><li>可能有多个地址，需要逐个测试、处理。</li></ol><h3 id="3-修改目标函数">3. 修改目标函数</h3><p>在 x64 上，<code>ret</code> 指令的机器码为一个字节 0xC3，所以修改的指令为：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">eb 00007ffa`38bdfcc8 c3</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>在 ARM64 上，<code>ret</code> 指令的机器码为一个双字 0xD65F03C0，所以修改的指令为：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ed 00007ffa`38bdfcc8 d65f03c0</span><br><span class="line"></span><br></pre></td></tr></table></figure><p><strong>注</strong>：其实 <code>ret</code> 指令的机器码很容易获得，WinDbg 刚刚 Noninvasive Attach 到进程时，就会打印：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">ntdll!NtWaitForAlertByThreadId+0x14:</span><br><span class="line">00007ff8`0951a064 c3              ret</span><br><span class="line"></span><br></pre></td></tr></table></figure><p>进程退出时，也会打印：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ntdll!NtTerminateProcess+0x14:</span><br><span class="line">00007ffc`22736974 c3              ret</span><br></pre></td></tr></table></figure><p>回到桌面，确认右下角的水印是否消失，可能需要刷新才会消失。</p><p>确认没问题后，输入 <code>q</code> 退出调试，大功告成。</p><h2 id="限制">限制</h2><p>当 explorer.exe 重启后，水印会再出现。</p>]]></content>
     
     
     <summary type="html">ret</summary>
@@ -10376,7 +10376,7 @@ AI 做，效率堪可。&lt;br&gt;
     <link href="https://blog.umu618.com/2018/05/12/umutech-prevent-licensing-ui/"/>
     <id>https://blog.umu618.com/2018/05/12/umutech-prevent-licensing-ui/</id>
     <published>2018-05-12T09:12:29.000Z</published>
-    <updated>2024-06-29T10:31:52.744Z</updated>
+    <updated>2026-12-12T10:06:57.254Z</updated>
     
     <content type="html"><![CDATA[<p>因为穷，没钱买正版 Windows 10，但也不用盗版，所以一直用试用版。</p><p>最近提示过期的对话框频繁弹出，终于惹恼稣，凭技术把它干掉。</p><p><img src="/images/2018/20180512-0.png" alt="你的 Windows 许可证即将过期" title="你的 Windows 许可证即将过期"></p><p><img src="/images/2018/20180512-1.png" alt="不要提醒稣" title="不要提醒稣"></p><p><a href="https://gitee.com/umutech/windows-cpp/tree/master/source/utility/PreventLicensingUI">代码在这里</a></p>]]></content>
     
@@ -10400,6 +10400,8 @@ AI 做，效率堪可。&lt;br&gt;
     <category term="作品" scheme="https://blog.umu618.com/tags/%E4%BD%9C%E5%93%81/"/>
     
     <category term="cpp" scheme="https://blog.umu618.com/tags/cpp/"/>
+    
+    <category term="reverse-engineering" scheme="https://blog.umu618.com/tags/reverse-engineering/"/>
     
   </entry>
   
